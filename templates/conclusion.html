@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block topbar_title %}20. Project Conclusion — MODULO LAB{% endblock %}
+
+{% block content %}
+<div class="hero-card">
+  <span class="hero-kicker">Summary &amp; Engineering Takeaways</span>
+  <h1 class="hero-title">Project Conclusion — From Number Theory to Real-World Engineering</h1>
+  <p class="hero-sub">
+    MODULO LAB bridges VTU engineering mathematics theory with live Python computation, visual simulation, and authentic real-world applications.
+  </p>
+</div>
+
+<div class="grid-2">
+  <div class="glass-card">
+    <h2 style="margin-top:0; color:var(--cyan);">What This Laboratory Demonstrates</h2>
+    <ul style="padding-left:18px; color:var(--text-muted); font-size:0.92rem;">
+      <li><strong>Exact Integer Computation:</strong> All modular arithmetic, Extended Euclidean Algorithms, CRT systems, Diophantine equations, and RSA exponentiation run in Python 3 using arbitrary-precision integers (zero floating-point drift).</li>
+      <li><strong>Symbolic &amp; Scientific Computing:</strong> SymPy powers prime factorization, primality verification, and polynomial remainder/root solving; NumPy and Matplotlib power historical rainfall analytics.</li>
+      <li><strong>Automatic Real-Life Connection:</strong> Every single calculation immediately explains where the computed result is used in computer science, engineering, or everyday life.</li>
+      <li><strong>Honest Engineering Boundaries:</strong> Clearly distinguishes cyclic calendar math from weather forecasting, and textbook RSA from production OAEP-padded cryptography.</li>
+    </ul>
+  </div>
+
+  <div class="glass-card purple-border">
+    <h2 style="margin-top:0; color:var(--purple);">Future Engineering Scope</h2>
+    <ul style="padding-left:18px; color:var(--text-muted); font-size:0.92rem;">
+      <li><strong>Elliptic Curve Cryptography (ECC):</strong> Extending modular finite fields to elliptic-curve point addition over 𝔽ₚ.</li>
+      <li><strong>CRT-Accelerated RSA &amp; OAEP:</strong> Demonstrating 4× faster decryption via Chinese Remainder Theorem and randomized padding.</li>
+      <li><strong>Reed-Solomon &amp; CRC Codes:</strong> Interactive QR-code and Ethernet frame error correction over GF(2ⁿ).</li>
+      <li><strong>Large-Scale Primality Testing:</strong> Interactive Miller-Rabin witness visualization for 512-bit+ primes.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="glass-card">
+  <h2 style="margin-top:0;">Quick Navigation Recap</h2>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="/calculators?tool=modular">Try Math Calculators</a>
+    <a class="btn btn-purple" href="/rsa">Run RSA Encryption Lab</a>
+    <a class="btn btn-secondary" href="/applications">Explore Real-Life Lab</a>
+    <a class="btn btn-secondary" href="/simulations">Watch Simulations</a>
+    <a class="btn btn-secondary" href="/quiz">Take Practice Quiz</a>
+  </div>
+</div>
+{% endblock %}

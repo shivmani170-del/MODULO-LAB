@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block topbar_title %}12. RSA Encryption &amp; Decryption Laboratory{% endblock %}
+
+{% block content %}
+<div class="glass-card purple-border">
+  <span class="hero-kicker">Modules 11 &amp; 12 • Public-Key Cryptography in Python</span>
+  <h1 style="margin:6px 0 8px;">RSA Encryption &amp; Decryption Laboratory</h1>
+  <p style="color:var(--text-muted);">
+    Synthesize prime numbers, Euler's totient <code>φ(n)</code>, Extended Euclidean modular inverses, and Python's <code>pow(base, exp, mod)</code> to generate RSA keys, encrypt integer messages, and verify exact decryption.
+  </p>
+
+  <div class="disclaimer-box">
+    <strong>Educational Textbook RSA Notice:</strong> Small primes and raw numeric messages demonstrate the exact mathematics of RSA. Production systems (TLS/HTTPS, SSH) require 2048-bit+ random primes and randomized padding such as <strong>OAEP</strong>—textbook unpadded RSA is never secure for real secrets.
+  </div>
+
+  <!-- Animated Pipeline Strip -->
+  <div class="rsa-pipeline" id="rsa-pipeline-strip">
+    <div class="rsa-stage" data-stage="1"><strong>1. Primes</strong><div class="mono" id="pipe-pq">p=61, q=53</div></div>
+    <div class="rsa-stage" data-stage="2"><strong>2. Modulus n</strong><div class="mono" id="pipe-n">n = p × q</div></div>
+    <div class="rsa-stage" data-stage="3"><strong>3. Totient φ(n)</strong><div class="mono" id="pipe-phi">(p-1)(q-1)</div></div>
+    <div class="rsa-stage" data-stage="4"><strong>4. Public e</strong><div class="mono" id="pipe-e">gcd(e, φ)=1</div></div>
+    <div class="rsa-stage" data-stage="5"><strong>5. Private d</strong><div class="mono" id="pipe-d">e·d ≡ 1 mod φ</div></div>
+    <div class="rsa-stage" data-stage="6"><strong>6. Keys Ready</strong><div class="mono" id="pipe-keys">(e,n) / (d,n)</div></div>
+    <div class="rsa-stage" data-stage="7"><strong>7. Message M</strong><div class="mono" id="pipe-m">0 ≤ M &lt; n</div></div>
+    <div class="rsa-stage" data-stage="8"><strong>8. Encrypt C</strong><div class="mono" id="pipe-c">M^e mod n</div></div>
+    <div class="rsa-stage" data-stage="9"><strong>9. Decrypt M'</strong><div class="mono" id="pipe-dec">C^d mod n</div></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- Key Generation -->
+  <div class="glass-card">
+    <h2 style="margin-top:0; color:var(--cyan);">Step A: Key Generation</h2>
+    <form id="rsa-gen-form">
+      <div class="form-grid">
+        <div class="field"><label>Prime p</label><input id="rsa-p" type="number" value="61" min="2" required /></div>
+        <div class="field"><label>Prime q</label><input id="rsa-q" type="number" value="53" min="2" required /></div>
+        <div class="field"><label>Public Exponent e (blank = auto)</label><input id="rsa-e" type="number" value="17" min="2" /></div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-primary">Generate RSA Keys</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="rsa-sample-btn">Load Sample (61, 53, e=17)</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="rsa-reset-btn">Reset Lab</button>
+      </div>
+    </form>
+
+    <div class="grid-2" style="margin-top:14px;">
+      <div class="theory-block" style="margin:0;">
+        <div style="font-size:0.75rem; color:var(--cyan); text-transform:uppercase;">Public Key (e, n)</div>
+        <div class="mono" id="rsa-pub-display" style="font-size:1.15rem; font-weight:700; margin-top:4px;">Not generated</div>
+      </div>
+      <div class="theory-block" style="margin:0;">
+        <div style="font-size:0.75rem; color:var(--purple); text-transform:uppercase;">Private Key (d, n)</div>
+        <div class="mono" id="rsa-priv-display" style="font-size:1.15rem; font-weight:700; margin-top:4px;">Not generated</div>
+      </div>
+    </div>
+    <div id="rsa-gen-result"></div>
+  </div>
+
+  <!-- Encrypt & Decrypt -->
+  <div class="glass-card">
+    <h2 style="margin-top:0; color:var(--purple);">Step B: Encrypt &amp; Decrypt Message</h2>
+    <form id="rsa-enc-form">
+      <div class="form-grid">
+        <div class="field"><label>Numeric Message M (0 ≤ M &lt; n)</label><input id="rsa-m" type="number" value="65" min="0" required /></div>
+        <div class="field"><label>Ciphertext C</label><input id="rsa-c" type="number" value="" placeholder="Computed on Encrypt" /></div>
+      </div>
+      <div class="btn-row">
+        <button type="submit" class="btn btn-purple">Encrypt (C = M^e mod n)</button>
+        <button type="button" class="btn btn-primary" id="rsa-dec-btn">Decrypt (M = C^d mod n)</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="rsa-animate-btn">Animate Full RSA Flow</button>
+      </div>
+    </form>
+    <div id="rsa-crypto-summary" class="theory-block" style="margin-top:14px; display:none;">
+      <div><strong>Ciphertext C:</strong> <span class="mono" id="rsa-out-c">-</span></div>
+      <div><strong>Recovered Message M':</strong> <span class="mono" id="rsa-out-m">-</span></div>
+      <div><strong>Verification Status:</strong> <span id="rsa-out-status">-</span></div>
+    </div>
+    <div id="rsa-enc-result"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const rsaState = { p: 61, q: 53, n: null, phi: null, e: null, d: null, m: 65, c: null };
+
+  function highlightStages(upTo) {
+    document.querySelectorAll("#rsa-pipeline-strip .rsa-stage").forEach(el => {
+      const s = Number(el.dataset.stage);
+      el.classList.remove("active", "done");
+      if (s < upTo) el.classList.add("done");
+      else if (s === upTo) el.classList.add("active");
+    });
+  }
+
+  async function runRsaGenerate() {
+    const p = document.getElementById("rsa-p").value;
+    const q = document.getElementById("rsa-q").value;
+    const e = document.getElementById("rsa-e").value;
+    const res = await submitApiCalculation("/api/rsa/generate", { p, q, e }, "rsa-gen-result");
+    if (res && res.ok) {
+      const r = res.result;
+      rsaState.p = r.p; rsaState.q = r.q; rsaState.n = r.n; rsaState.phi = r.phi; rsaState.e = r.e; rsaState.d = r.d;
+      document.getElementById("rsa-pub-display").textContent = `(${r.e}, ${r.n})`;
+      document.getElementById("rsa-priv-display").textContent = `(${r.d}, ${r.n})`;
+      document.getElementById("pipe-pq").textContent = `p=${r.p}, q=${r.q}`;
+      document.getElementById("pipe-n").textContent = `n = ${r.n}`;
+      document.getElementById("pipe-phi").textContent = `φ = ${r.phi}`;
+      document.getElementById("pipe-e").textContent = `e = ${r.e}`;
+      document.getElementById("pipe-d").textContent = `d = ${r.d}`;
+      document.getElementById("pipe-keys").textContent = `(${r.e},${r.n}) / (${r.d},${r.n})`;
+      highlightStages(6);
+    }
+  }
+
+  async function runRsaEncrypt() {
+    if (!rsaState.n) await runRsaGenerate();
+    if (!rsaState.n) return;
+    const m = document.getElementById("rsa-m").value;
+    const res = await submitApiCalculation("/api/rsa/encrypt", { m, e: rsaState.e, n: rsaState.n }, "rsa-enc-result");
+    if (res && res.ok) {
+      rsaState.m = res.result.message;
+      rsaState.c = res.result.ciphertext;
+      document.getElementById("rsa-c").value = rsaState.c;
+      document.getElementById("pipe-m").textContent = `M = ${rsaState.m}`;
+      document.getElementById("pipe-c").textContent = `C = ${rsaState.c}`;
+      document.getElementById("rsa-crypto-summary").style.display = "block";
+      document.getElementById("rsa-out-c").textContent = rsaState.c;
+      document.getElementById("rsa-out-m").textContent = "Pending decryption";
+      document.getElementById("rsa-out-status").textContent = "Encrypted ✓";
+      highlightStages(8);
+    }
+  }
+
+  async function runRsaDecrypt() {
+    if (!rsaState.n) await runRsaGenerate();
+    if (!rsaState.n) return;
+    const c = document.getElementById("rsa-c").value;
+    const expected_m = document.getElementById("rsa-m").value;
+    const res = await submitApiCalculation("/api/rsa/decrypt", { c, d: rsaState.d, n: rsaState.n, expected_m }, "rsa-enc-result");
+    if (res && res.ok) {
+      const mRec = res.result.recovered_message;
+      document.getElementById("pipe-dec").textContent = `M' = ${mRec}`;
+      document.getElementById("rsa-crypto-summary").style.display = "block";
+      document.getElementById("rsa-out-c").textContent = c;
+      document.getElementById("rsa-out-m").textContent = mRec;
+      document.getElementById("rsa-out-status").textContent = res.result.verified ? "VERIFIED: Original Message Recovered ✓" : "Decrypted";
+      highlightStages(9);
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.getElementById("rsa-gen-form").addEventListener("submit", (ev) => { ev.preventDefault(); runRsaGenerate(); });
+    document.getElementById("rsa-enc-form").addEventListener("submit", (ev) => { ev.preventDefault(); runRsaEncrypt(); });
+    document.getElementById("rsa-dec-btn").addEventListener("click", runRsaDecrypt);
+    document.getElementById("rsa-sample-btn").addEventListener("click", async () => {
+      document.getElementById("rsa-p").value = 61;
+      document.getElementById("rsa-q").value = 53;
+      document.getElementById("rsa-e").value = 17;
+      document.getElementById("rsa-m").value = 65;
+      await runRsaGenerate();
+      await runRsaEncrypt();
+      await runRsaDecrypt();
+    });
+    document.getElementById("rsa-reset-btn").addEventListener("click", () => {
+      rsaState.n = null; rsaState.c = null;
+      document.getElementById("rsa-c").value = "";
+      document.getElementById("rsa-pub-display").textContent = "Not generated";
+      document.getElementById("rsa-priv-display").textContent = "Not generated";
+      document.getElementById("rsa-gen-result").innerHTML = "";
+      document.getElementById("rsa-enc-result").innerHTML = "";
+      document.getElementById("rsa-crypto-summary").style.display = "none";
+      highlightStages(0);
+    });
+    document.getElementById("rsa-animate-btn").addEventListener("click", async () => {
+      await runRsaGenerate();
+      for (let step = 1; step <= 6; step++) {
+        highlightStages(step);
+        await new Promise(r => setTimeout(r, 260));
+      }
+      await runRsaEncrypt();
+      await new Promise(r => setTimeout(r, 320));
+      await runRsaDecrypt();
+    });
+    runRsaGenerate();
+  });
+</script>
+{% endblock %}

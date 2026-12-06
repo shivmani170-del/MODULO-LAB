@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block topbar_title %}03. Mathematical Concepts — Complete VTU Syllabus{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+  <span class="hero-kicker">Complete VTU Engineering Mathematics Reference</span>
+  <h1 style="margin:6px 0 8px;">12 Syllabus Modules — Definitions, Formulas &amp; Solved Examples</h1>
+  <p style="color:var(--text-muted);">
+    Review every prescribed concept below, examine worked examples, and jump straight into the live Python calculator for any topic.
+  </p>
+</div>
+
+<div class="grid-2">
+  <div class="glass-card">
+    <h3 style="margin-top:0; color:var(--cyan);">1. Modular Arithmetic</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Maps every integer <code>a</code> to its Euclidean remainder <code>r</code> in <code>{0, ..., n-1}</code> via <code>a = qn + r</code>.</p>
+    <div class="ucr-formula">a mod n = r,  0 ≤ r &lt; n</div>
+    <div class="example-box"><strong>Example:</strong> <code>100 mod 7 = 2</code> (since <code>100 = 7×14 + 2</code>).</div>
+    <div class="btn-row"><a class="btn btn-secondary btn-sm" href="/calculators?tool=modular">Open Calculator →</a></div>
+  </div>
+
+  <div class="glass-card">
+    <h3 style="margin-top:0; color:var(--cyan);">2. Congruences</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Two integers <code>a</code> and <code>b</code> are congruent modulo <code>n</code> if <code>n</code> divides <code>(a - b)</code>.</p>
+    <div class="ucr-formula">a ≡ b (mod n) ⟺ n | (a - b)</div>
+    <div class="example-box"><strong>Example:</strong> <code>23 ≡ 3 (mod 10)</code> because <code>23 - 3 = 20 = 2 × 10</code>.</div>
+    <div class="btn-row"><a class="btn btn-secondary btn-sm" href="/calculators?tool=congruence">Open Checker →</a></div>
+  </div>
+
+  <div class="glass-card">
+    <h3 style="margin-top:0; color:var(--cyan);">3. Linear Congruences</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Equation <code>ax ≡ b (mod n)</code> has solutions iff <code>g = gcd(a, n)</code> divides <code>b</code>, yielding <code>g</code> incongruent solutions modulo <code>n</code>.</p>
+    <div class="ucr-formula">ax ≡ b (mod n) ⟹ x ≡ x₀ + k(n/g) (mod n)</div>
+    <div class="example-box"><strong>Example:</strong> <code>2x ≡ 4 (mod 6)</code> has <code>gcd(2,6)=2 | 4</code> → <code>x ≡ 2, 5 (mod 6)</code>.</div>
+    <div class="btn-row"><a class="btn btn-secondary btn-sm" href="/calculators?tool=linear-congruence">Open Solver →</a></div>
+  </div>
+
+  <div class="glass-card">
+    <h3 style="margin-top:0; color:var(--cyan);">4. The Remainder Theorem</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted);">When polynomial <code>P(x)</code> is divided by <code>(x - a)</code>, the remainder equals <code>P(a)</code>.</p>
+    <div class="ucr-formula">P(x) = (x - a)Q(x) + P(a)</div>
+    <div class="example-box"><strong>Example:</strong> For <code>P(x) = x³ - 2x + 5</code> and <code>a = 3</code>, remainder is <code>P(3) = 26</code>.</div>
+    <div class="btn-row"><a class="btn btn-secondary btn-sm" href="/calculators?tool=polynomial">Open Polynomial Lab →</a></div>
+  </div>
+
+  <div class="glass-card">
+    <h3 style="margin-top:0; color:var(--cyan);">5. Solving Polynomials</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Distinguishes ordinary real/complex roots <code>P(x) = 0</code> from modular solutions <code>P(x) ≡ 0 (mod n)</code> using SymPy.</p>
+    <div class="ucr-formula">P(x) = 0 (over ℝ/ℂ)  vs  P(x) ≡ 0 (mod n)</div>
+    <div class="example-box"><strong>Example:</strong> <code>x² - 1 ≡ 0 (mod 8)</code> has 4 solutions <code>{1, 3, 5, 7}</code> mod 8, even though degree is 2!</div>
+    <div class="btn-row"><a class="btn btn-secondary btn-sm" href="/calculators?tool=polynomial">Open Solver →</a></div>
+  </div>
+
+  <div class="glass-card">
+    <h3 style="margin-top:0; color:var(--cyan);">6. Linear Diophantine Equations</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Integer equations <code>ax + by = c</code> solved via Extended Euclidean Algorithm whenever <code>gcd(a, b) | c</code>.</p>
+    <div class="ucr-formula">x = x₀ + (b/g)t,  y = y₀ - (a/g)t</div>
+    <div class="example-box"><strong>Example:</strong> <code>6x + 9y = 15</code> has <code>gcd=3 | 15</code> → particular <code>(-2, 3)</code>, general <code>x = 1 + 3t, y = 1 - 2t</code>.</div>
+    <div class="btn-row"><a class="btn btn-secondary btn-sm" href="/calculators?tool=diophantine">Open Solver →</a></div>
+  </div>
+
+  <div class="glass-card">
+    <h3 style="margin-top:0; color:var(--purple);">7. Chinese Remainder Theorem (CRT)</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Solves simultaneous congruences <code>x ≡ rᵢ (mod mᵢ)</code>, supporting both coprime and compatible non-coprime moduli.</p>
+    <div class="ucr-formula">x ≡ Σ rᵢMᵢ(Mᵢ⁻¹ mod mᵢ) (mod Πmᵢ)</div>
+    <div class="example-box"><strong>Example:</strong> <code>x ≡ 2 (mod 3), x ≡ 3 (mod 5)</code> → <code>x ≡ 8 (mod 15)</code>.</div>
+    <div class="btn-row"><a class="btn btn-secondary btn-sm" href="/calculators?tool=crt">Open CRT Solver →</a></div>
+  </div>
+
+  <div class="glass-card">
+    <h3 style="margin-top:0; color:var(--purple);">8. Euler's Theorem</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted);">If <code>gcd(a, n) = 1</code>, raising <code>a</code> to Euler's totient <code>φ(n)</code> always yields <code>1 mod n</code>.</p>
+    <div class="ucr-formula">a^φ(n) ≡ 1 (mod n),  gcd(a, n) = 1</div>
+    <div class="example-box"><strong>Example:</strong> <code>a = 3, n = 10</code> → <code>φ(10) = 4</code>, <code>3⁴ = 81 ≡ 1 (mod 10)</code>.</div>
+    <div class="btn-row"><a class="btn btn-secondary btn-sm" href="/calculators?tool=euler">Open Euler Lab →</a></div>
+  </div>
+
+  <div class="glass-card">
+    <h3 style="margin-top:0; color:var(--purple);">9. Wilson's Theorem</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted);">An integer <code>p &gt; 1</code> is prime if and only if <code>(p - 1)! ≡ -1 (mod p)</code>.</p>
+    <div class="ucr-formula">(p - 1)! ≡ -1 ≡ p - 1 (mod p) ⟺ p prime</div>
+    <div class="example-box"><strong>Example:</strong> For <code>p = 5</code>, <code>4! = 24 ≡ 4 ≡ -1 (mod 5)</code>.</div>
+    <div class="btn-row"><a class="btn btn-secondary btn-sm" href="/calculators?tool=wilson">Open Wilson Lab →</a></div>
+  </div>
+
+  <div class="glass-card">
+    <h3 style="margin-top:0; color:var(--purple);">10. Fermat's Little Theorem</h3>
+    <p style="font-size:0.88rem; color:var(--text-muted);">Special case of Euler's theorem for prime <code>p</code> not dividing <code>a</code>: <code>a^(p - 1) ≡ 1 (mod p)</code>.</p>
+    <div class="ucr-formula">a^(p - 1) ≡ 1 (mod p)</div>
+    <div class="example-box"><strong>Example:</strong> For <code>a = 2, p = 7</code>, <code>2⁶ = 64 ≡ 1 (mod 7)</code>.</div>
+    <div class="btn-row"><a class="btn btn-secondary btn-sm" href="/calculators?tool=fermat">Open Fermat Lab →</a></div>
+  </div>
+
+  <div class="glass-card purple-border" style="grid-column: 1 / -1;">
+    <h3 style="margin-top:0; color:var(--cyan);">11 &amp; 12. RSA Public-Key Cryptography &amp; Python Computation</h3>
+    <p style="font-size:0.9rem; color:var(--text-muted);">
+      Combines primes <code>p, q</code>, Euler's totient <code>φ(n) = (p-1)(q-1)</code>, Extended GCD modular inverse <code>e·d ≡ 1 (mod φ(n))</code>, and Python's fast binary exponentiation <code>pow(base, exp, mod)</code>.
+    </p>
+    <div class="example-box"><strong>Classic Verification:</strong> <code>p = 61, q = 53, n = 3233, φ(n) = 3120, e = 17, d = 2753, M = 65</code> → Encrypts to <code>C = 2790</code> and decrypts back to <code>65</code>.</div>
+    <div class="btn-row"><a class="btn btn-purple btn-sm" href="/rsa">Launch Full RSA Laboratory →</a></div>
+  </div>
+</div>
+{% endblock %}

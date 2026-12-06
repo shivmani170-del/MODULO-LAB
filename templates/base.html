@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MODULO LAB: an interactive engineering mathematics lab for modular arithmetic, congruences, CRT, Euler, Fermat, Wilson, RSA and real-life applications." />
+  <meta name="theme-color" content="#040814" />
+  <title>{% block title %}MODULO LAB – Modular Arithmetic & Real-Life Applications{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <div class="sidebar-brand">
+        <div class="brand-badge">MODULO LAB</div>
+        <div class="brand-sub">VTU Engineering Mathematics Lab</div>
+      </div>
+
+      <div class="nav-group-label">Core & Theory</div>
+      <ul class="nav-list">
+        <li><a class="nav-link {{ 'active' if active_nav == 'home' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'home' else '' }} href="/"><span class="nav-num">01</span>Home Dashboard</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'introduction' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'introduction' else '' }} href="/introduction"><span class="nav-num">02</span>Introduction</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'concepts' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'concepts' else '' }} href="/concepts"><span class="nav-num">03</span>Mathematical Concepts</a></li>
+      </ul>
+
+      <div class="nav-group-label">Python Calculators</div>
+      <ul class="nav-list">
+        <li><a class="nav-link {{ 'active' if active_nav == 'congruence' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'congruence' else '' }} href="/calculators?tool=congruence"><span class="nav-num">04</span>Congruence Calculator</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'linear-congruence' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'linear-congruence' else '' }} href="/calculators?tool=linear-congruence"><span class="nav-num">05</span>Linear Congruence Solver</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'polynomial' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'polynomial' else '' }} href="/calculators?tool=polynomial"><span class="nav-num">06</span>Polynomial Solver</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'diophantine' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'diophantine' else '' }} href="/calculators?tool=diophantine"><span class="nav-num">07</span>Diophantine Equation Solver</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'crt' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'crt' else '' }} href="/calculators?tool=crt"><span class="nav-num">08</span>Chinese Remainder Theorem</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'euler' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'euler' else '' }} href="/calculators?tool=euler"><span class="nav-num">09</span>Euler's Theorem</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'wilson' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'wilson' else '' }} href="/calculators?tool=wilson"><span class="nav-num">10</span>Wilson's Theorem</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'fermat' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'fermat' else '' }} href="/calculators?tool=fermat"><span class="nav-num">11</span>Fermat's Little Theorem</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'rsa' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'rsa' else '' }} href="/rsa"><span class="nav-num">12</span>RSA Encryption Laboratory</a></li>
+      </ul>
+
+      <div class="nav-group-label">Real-Life & Simulations</div>
+      <ul class="nav-list">
+        <li><a class="nav-link {{ 'active' if active_nav == 'applications' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'applications' else '' }} href="/applications"><span class="nav-num">13</span>Real-Life Applications</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'seasons' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'seasons' else '' }} href="/applications?tool=seasons"><span class="nav-num">14</span>Seasonal Cycle Simulator</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'rainfall' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'rainfall' else '' }} href="/applications?tool=rainfall"><span class="nav-num">15</span>Rainfall Analysis</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'clock' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'clock' else '' }} href="/applications?tool=clock"><span class="nav-num">16</span>Digital Clock Simulator</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'scheduling' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'scheduling' else '' }} href="/applications?tool=scheduling"><span class="nav-num">17</span>Scheduling Simulator</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'simulations' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'simulations' else '' }} href="/simulations"><span class="nav-num">18</span>Interactive Simulation Lab</a></li>
+      </ul>
+
+      <div class="nav-group-label">Assessment & Summary</div>
+      <ul class="nav-list">
+        <li><a class="nav-link {{ 'active' if active_nav == 'quiz' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'quiz' else '' }} href="/quiz"><span class="nav-num">19</span>Practice and Quiz</a></li>
+        <li><a class="nav-link {{ 'active' if active_nav == 'conclusion' else '' }}" {{ 'aria-current="page"'|safe if active_nav == 'conclusion' else '' }} href="/conclusion"><span class="nav-num">20</span>Project Conclusion</a></li>
+      </ul>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-btn" id="menu-toggle" type="button" aria-label="Toggle navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
+          <div class="topbar-title">{% block topbar_title %}MODULO LAB — Engineering Mathematics &amp; Real-Life Applications{% endblock %}</div>
+        </div>
+        <div class="topbar-pill">Python 3 + SymPy + NumPy Engine Active</div>
+      </header>
+
+      <main class="page-content" id="main-content" tabindex="-1">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/simulations.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/a11y.js') }}"></script>
+</body>
+</html>

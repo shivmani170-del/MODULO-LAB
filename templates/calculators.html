@@ -1,0 +1,372 @@
+{% extends "base.html" %}
+{% block topbar_title %}Mathematical Calculators &amp; Theorem Verifiers{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+  <span class="hero-kicker">Python 3 + SymPy Exact Engine</span>
+  <h1 style="margin:6px 0 8px;">Interactive Engineering Mathematics Calculators</h1>
+  <p style="color:var(--text-muted); margin-bottom:14px;">
+    Select any syllabus calculator below. Every calculation executes in Python and automatically displays step-by-step working, a visual simulation, and <strong>"WHERE IS THIS USED IN REAL LIFE?"</strong> right beneath the result.
+  </p>
+
+  <div class="tab-strip" id="calc-tabs">
+    <button class="tab-btn" data-tool="modular">1. Modular Arithmetic</button>
+    <button class="tab-btn" data-tool="congruence">2. Congruence Checker</button>
+    <button class="tab-btn" data-tool="linear-congruence">3. Linear Congruence</button>
+    <button class="tab-btn" data-tool="polynomial">4-5. Polynomial &amp; Remainder</button>
+    <button class="tab-btn" data-tool="diophantine">6. Diophantine Equations</button>
+    <button class="tab-btn" data-tool="crt">7. Chinese Remainder (CRT)</button>
+    <button class="tab-btn" data-tool="euler">8. Euler's Theorem</button>
+    <button class="tab-btn" data-tool="wilson">9. Wilson's Theorem</button>
+    <button class="tab-btn" data-tool="fermat">10. Fermat's Little Theorem</button>
+  </div>
+</div>
+
+<!-- 1. MODULAR ARITHMETIC -->
+<section class="tool-panel glass-card" data-panel="modular">
+  <h2 style="margin-top:0; color:var(--cyan);">Module 1: Modular Arithmetic Calculator</h2>
+  <details class="theory-block">
+    <summary>Theory, Formula &amp; Solved Examples (Click to expand)</summary>
+    <p>Given integer <code>a</code> and positive modulus <code>n</code>, Euclidean division expresses <code>a = q × n + r</code> with <code>0 ≤ r &lt; n</code>.</p>
+    <div class="example-box"><strong>Example 1:</strong> <code>17 mod 5 = 2</code> because <code>17 = 3 × 5 + 2</code>.</div>
+    <div class="example-box"><strong>Example 2:</strong> <code>2^10 mod 7 = 2</code> because <code>1024 = 7 × 146 + 2</code> (or via <code>2^3 = 8 ≡ 1 mod 7</code>).</div>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin-top:8px;"><strong>Practice:</strong> Try computing <code>-23 mod 6</code> and <code>3^13 mod 11</code>.</p>
+  </details>
+  <form id="form-modular" class="api-calc-form" data-endpoint="/api/modular" data-result-target="res-modular">
+    <div class="form-grid">
+      <div class="field">
+        <label>Operation</label>
+        <select name="operation" data-toggle-b="mod-b-wrap">
+          <option value="mod">Remainder (a mod n)</option>
+          <option value="add">Addition (a + b) mod n</option>
+          <option value="sub">Subtraction (a - b) mod n</option>
+          <option value="mul">Multiplication (a × b) mod n</option>
+          <option value="pow">Exponentiation (a^b mod n)</option>
+        </select>
+      </div>
+      <div class="field"><label>Number / Base (a)</label><input name="a" type="number" value="100" required /></div>
+      <div class="field" id="mod-b-wrap" style="display:none;"><label>Second Value / Exponent (b)</label><input name="b" type="number" value="10" /></div>
+      <div class="field"><label>Modulus (n &gt; 0)</label><input name="n" type="number" value="7" min="1" required /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Calculate</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-modular',{operation:'mod',a:17,n:5})">17 mod 5</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-modular',{operation:'pow',a:2,b:10,n:7})">2^10 mod 7</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-modular',{operation:'mod',a:-17,n:5})">-17 mod 5</button>
+    </div>
+  </form>
+  <div id="res-modular"></div>
+</section>
+
+<!-- 2. CONGRUENCE CHECKER -->
+<section class="tool-panel glass-card" data-panel="congruence">
+  <h2 style="margin-top:0; color:var(--cyan);">Module 2: Congruence Checker — a ≡ b (mod n)</h2>
+  <details class="theory-block">
+    <summary>Theory, Formula &amp; Solved Examples</summary>
+    <p><code>a</code> is congruent to <code>b</code> modulo <code>n</code> if and only if <code>n</code> divides <code>(a - b)</code>, meaning <code>a mod n = b mod n</code>.</p>
+    <div class="example-box"><strong>Example 1:</strong> <code>23 ≡ 3 (mod 10)</code> because <code>23 - 3 = 20 = 2 × 10</code>.</div>
+    <div class="example-box"><strong>Example 2:</strong> <code>38 ≡ 14 (mod 12)</code> because both leave remainder <code>2</code> mod <code>12</code>.</div>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin-top:8px;"><strong>Practice:</strong> Check whether <code>-4 ≡ 17 (mod 7)</code>.</p>
+  </details>
+  <form id="form-congruence" class="api-calc-form" data-endpoint="/api/congruence" data-result-target="res-congruence">
+    <div class="form-grid">
+      <div class="field"><label>a</label><input name="a" type="number" value="23" required /></div>
+      <div class="field"><label>b</label><input name="b" type="number" value="3" required /></div>
+      <div class="field"><label>Modulus (n &gt; 0)</label><input name="n" type="number" value="10" min="1" required /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Check Congruence</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-congruence',{a:23,b:3,n:10})">23 ≡ 3 (mod 10)</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-congruence',{a:25,b:4,n:10})">25 vs 4 (mod 10)</button>
+    </div>
+  </form>
+  <div id="res-congruence"></div>
+</section>
+
+<!-- 3. LINEAR CONGRUENCE SOLVER -->
+<section class="tool-panel glass-card" data-panel="linear-congruence">
+  <h2 style="margin-top:0; color:var(--cyan);">Module 3: Linear Congruence Solver — ax ≡ b (mod n)</h2>
+  <details class="theory-block">
+    <summary>Theory, Formula &amp; Solved Examples</summary>
+    <p>Let <code>g = gcd(a, n)</code>. Solutions exist iff <code>g | b</code>, in which case there are exactly <code>g</code> distinct solutions modulo <code>n</code> spaced by <code>n / g</code>.</p>
+    <div class="example-box"><strong>Example 1 (Multiple):</strong> <code>2x ≡ 4 (mod 6)</code> → <code>gcd(2,6)=2 | 4</code> → <code>x ≡ 2, 5 (mod 6)</code>.</div>
+    <div class="example-box"><strong>Example 2 (Unique):</strong> <code>3x ≡ 4 (mod 7)</code> → <code>gcd(3,7)=1</code> → <code>x ≡ 6 (mod 7)</code>.</div>
+    <p style="font-size:0.84rem; color:var(--text-muted); margin-top:8px;"><strong>Practice:</strong> Test <code>4x ≡ 3 (mod 6)</code> to see the no-solution case.</p>
+  </details>
+  <form id="form-linear" class="api-calc-form" data-endpoint="/api/linear-congruence" data-result-target="res-linear">
+    <div class="form-grid">
+      <div class="field"><label>Coefficient a</label><input name="a" type="number" value="2" required /></div>
+      <div class="field"><label>Target b</label><input name="b" type="number" value="4" required /></div>
+      <div class="field"><label>Modulus n (&gt; 0)</label><input name="n" type="number" value="6" min="1" required /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Solve Linear Congruence</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-linear',{a:2,b:4,n:6})">2x ≡ 4 (mod 6)</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-linear',{a:17,b:1,n:3120})">RSA Key: 17x ≡ 1 (mod 3120)</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-linear',{a:4,b:3,n:6})">No Solution: 4x ≡ 3 (mod 6)</button>
+    </div>
+  </form>
+  <div id="res-linear"></div>
+</section>
+
+<!-- 4 & 5. POLYNOMIAL & REMAINDER THEOREM -->
+<section class="tool-panel glass-card" data-panel="polynomial">
+  <h2 style="margin-top:0; color:var(--cyan);">Modules 4 &amp; 5: Remainder Theorem &amp; Polynomial Solver (SymPy)</h2>
+  <details class="theory-block">
+    <summary>Theory, Formula &amp; Solved Examples</summary>
+    <p><strong>Remainder Theorem:</strong> Dividing <code>P(x)</code> by <code>(x - a)</code> gives remainder <code>P(a)</code>.<br />
+    <strong>Polynomial Solver:</strong> Computes factorization, ordinary real/complex roots <code>P(x)=0</code>, AND modular congruence roots <code>P(x) ≡ 0 (mod n)</code>.</p>
+    <div class="example-box"><strong>Example 1 (Remainder):</strong> <code>P(x) = x³ - 2x + 5</code> (coeffs <code>1, 0, -2, 5</code>) divided by <code>(x - 3)</code> gives <code>P(3) = 26</code>.</div>
+    <div class="example-box"><strong>Example 2 (Modular vs Ordinary):</strong> <code>x² - 1 = 0</code> (coeffs <code>1, 0, -1</code>) has ordinary roots <code>±1</code>, but <code>x² - 1 ≡ 0 (mod 8)</code> has 4 modular roots: <code>1, 3, 5, 7</code>!</div>
+  </details>
+  <form id="form-poly" class="api-calc-form" data-endpoint="/api/polynomial" data-result-target="res-poly">
+    <div class="form-grid">
+      <div class="field">
+        <label>Mode</label>
+        <select name="mode" id="poly-mode-select">
+          <option value="remainder">Remainder Theorem: P(x) ÷ (x - a)</option>
+          <option value="solve">Solve Polynomial (Ordinary &amp; Mod n)</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: span 2;">
+        <label>Coefficients (highest degree first, comma-separated)</label>
+        <input name="coefficients" type="text" value="1, 0, -2, 5" required placeholder="e.g. 1, 0, -2, 5 for x^3 - 2x + 5" />
+      </div>
+      <div class="field" id="poly-a-wrap">
+        <label>Divisor value a in (x - a)</label>
+        <input name="a" type="number" value="3" />
+      </div>
+      <div class="field" id="poly-eval-wrap" style="display:none;">
+        <label>Evaluate at x =</label>
+        <input name="eval_x" type="number" value="2" />
+      </div>
+      <div class="field" id="poly-n-wrap" style="display:none;">
+        <label>Modulus n (optional, ≤ 2000)</label>
+        <input name="n" type="number" value="8" min="1" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Compute Polynomial</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="setPolyPreset('remainder','1, 0, -2, 5',3,null,null)">Remainder: x³-2x+5 at a=3</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="setPolyPreset('solve','1, 0, -1',null,2,8)">Solve: x²-1 mod 8</button>
+    </div>
+  </form>
+  <div id="res-poly"></div>
+</section>
+
+<!-- 6. DIOPHANTINE EQUATION SOLVER -->
+<section class="tool-panel glass-card" data-panel="diophantine">
+  <h2 style="margin-top:0; color:var(--cyan);">Module 6: Linear Diophantine Equation Solver — ax + by = c</h2>
+  <details class="theory-block">
+    <summary>Theory, Formula &amp; Solved Examples</summary>
+    <p>Integer solutions exist iff <code>g = gcd(a, b)</code> divides <code>c</code>. Using Extended GCD to get <code>(x₀, y₀)</code>, all integer solutions are <code>x = x₀ + (b/g)t, y = y₀ - (a/g)t</code>.</p>
+    <div class="example-box"><strong>Example 1:</strong> <code>6x + 9y = 15</code> → <code>gcd(6,9)=3 | 15</code> → <code>x = 1 + 3t, y = 1 - 2t</code>.</div>
+    <div class="example-box"><strong>Example 2:</strong> <code>6x + 9y = 14</code> → <code>3 ∤ 14</code> → No integer solutions.</div>
+  </details>
+  <form id="form-dio" class="api-calc-form" data-endpoint="/api/diophantine" data-result-target="res-dio">
+    <div class="form-grid">
+      <div class="field"><label>a</label><input name="a" type="number" value="6" required /></div>
+      <div class="field"><label>b</label><input name="b" type="number" value="9" required /></div>
+      <div class="field"><label>c</label><input name="c" type="number" value="15" required /></div>
+      <div class="field"><label>Range t min</label><input name="t_min" type="number" value="-3" required /></div>
+      <div class="field"><label>Range t max</label><input name="t_max" type="number" value="3" required /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Solve Diophantine Equation</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-dio',{a:12,b:18,c:60,t_min:-3,t_max:3})">12x + 18y = 60</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-dio',{a:6,b:9,c:14,t_min:-3,t_max:3})">No Solution: 6x+9y=14</button>
+    </div>
+  </form>
+  <div id="res-dio"></div>
+</section>
+
+<!-- 7. CHINESE REMAINDER THEOREM -->
+<section class="tool-panel glass-card" data-panel="crt">
+  <h2 style="margin-top:0; color:var(--purple);">Module 7: Chinese Remainder Theorem (CRT) Solver</h2>
+  <details class="theory-block">
+    <summary>Theory, Formula &amp; Solved Examples</summary>
+    <p>Finds <code>x</code> satisfying simultaneous congruences <code>x ≡ rᵢ (mod mᵢ)</code>. Supports both coprime moduli and compatible non-coprime moduli via generalized pairwise merging.</p>
+    <div class="example-box"><strong>Example 1:</strong> <code>x ≡ 2 (mod 3), x ≡ 3 (mod 5)</code> → <code>x ≡ 8 (mod 15)</code>.</div>
+    <div class="example-box"><strong>Example 2:</strong> <code>x ≡ 2 (mod 3), x ≡ 3 (mod 5), x ≡ 2 (mod 7)</code> → <code>x ≡ 23 (mod 105)</code>.</div>
+  </details>
+  <form id="form-crt" data-result-target="res-crt">
+    <div id="crt-rows">
+      <div class="form-grid crt-row" style="margin-bottom:10px;">
+        <div class="field"><label>Remainder r₁</label><input class="crt-r" type="number" value="2" required /></div>
+        <div class="field"><label>Modulus m₁</label><input class="crt-m" type="number" value="3" min="1" required /></div>
+      </div>
+      <div class="form-grid crt-row" style="margin-bottom:10px;">
+        <div class="field"><label>Remainder r₂</label><input class="crt-r" type="number" value="3" required /></div>
+        <div class="field"><label>Modulus m₂</label><input class="crt-m" type="number" value="5" min="1" required /></div>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Solve System of Congruences</button>
+      <button class="btn btn-secondary btn-sm" type="button" id="crt-add-row">+ Add Congruence</button>
+      <button class="btn btn-secondary btn-sm" type="button" id="crt-rem-row">- Remove Last</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="loadCRTPreset([[2,3],[3,5],[2,7]])">3-Eq Classic (mod 3,5,7)</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="loadCRTPreset([[1,4],[3,6]])">Non-Coprime: (1 mod 4, 3 mod 6)</button>
+    </div>
+  </form>
+  <div id="res-crt"></div>
+</section>
+
+<!-- 8. EULER'S THEOREM -->
+<section class="tool-panel glass-card" data-panel="euler">
+  <h2 style="margin-top:0; color:var(--purple);">Module 8: Euler's Theorem &amp; Totient Function φ(n)</h2>
+  <details class="theory-block">
+    <summary>Theory, Formula &amp; Solved Examples</summary>
+    <p>When <code>gcd(a, n) = 1</code>, <code>a^φ(n) ≡ 1 (mod n)</code>, where <code>φ(n)</code> counts positive integers ≤ <code>n</code> coprime to <code>n</code>.</p>
+    <div class="example-box"><strong>Example 1:</strong> <code>a = 3, n = 10</code> → <code>φ(10) = 4</code> → <code>3⁴ = 81 ≡ 1 (mod 10)</code>.</div>
+    <div class="example-box"><strong>Example 2:</strong> <code>a = 7, n = 12</code> → <code>φ(12) = 4</code> → <code>7⁴ = 2401 ≡ 1 (mod 12)</code>.</div>
+  </details>
+  <form id="form-euler" class="api-calc-form" data-endpoint="/api/euler" data-result-target="res-euler">
+    <div class="form-grid">
+      <div class="field"><label>Base a</label><input name="a" type="number" value="3" required /></div>
+      <div class="field"><label>Modulus n (≥ 2)</label><input name="n" type="number" value="10" min="2" required /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Verify Euler's Theorem</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-euler',{a:3,n:10})">a=3, n=10</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-euler',{a:5,n:12})">a=5, n=12</button>
+    </div>
+  </form>
+  <div id="res-euler"></div>
+</section>
+
+<!-- 9. WILSON'S THEOREM -->
+<section class="tool-panel glass-card" data-panel="wilson">
+  <h2 style="margin-top:0; color:var(--purple);">Module 9: Wilson's Theorem Verifier</h2>
+  <details class="theory-block">
+    <summary>Theory, Formula &amp; Solved Examples</summary>
+    <p>An integer <code>p &gt; 1</code> is prime if and only if <code>(p - 1)! ≡ -1 ≡ p - 1 (mod p)</code>.</p>
+    <div class="example-box"><strong>Example 1 (Prime):</strong> <code>p = 5</code> → <code>4! = 24 ≡ 4 ≡ -1 (mod 5)</code>.</div>
+    <div class="example-box"><strong>Example 2 (Composite):</strong> <code>p = 6</code> → <code>5! = 120 ≡ 0 ≢ -1 (mod 6)</code>.</div>
+  </details>
+  <form id="form-wilson" class="api-calc-form" data-endpoint="/api/wilson" data-result-target="res-wilson">
+    <div class="form-grid">
+      <div class="field"><label>Integer p (2 ≤ p ≤ 50,000)</label><input name="p" type="number" value="5" min="2" max="50000" required /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Test Wilson's Theorem</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-wilson',{p:5})">p = 5</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-wilson',{p:11})">p = 11</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-wilson',{p:9})">Composite p = 9</button>
+    </div>
+  </form>
+  <div id="res-wilson"></div>
+</section>
+
+<!-- 10. FERMAT'S LITTLE THEOREM -->
+<section class="tool-panel glass-card" data-panel="fermat">
+  <h2 style="margin-top:0; color:var(--purple);">Module 10: Fermat's Little Theorem Verifier</h2>
+  <details class="theory-block">
+    <summary>Theory, Formula &amp; Solved Examples</summary>
+    <p>If <code>p</code> is prime and <code>p ∤ a</code>, then <code>a^(p - 1) ≡ 1 (mod p)</code>. Moreover, <code>a^(p - 2) mod p</code> is the multiplicative inverse of <code>a</code> modulo <code>p</code>.</p>
+    <div class="example-box"><strong>Example 1:</strong> <code>a = 2, p = 7</code> → <code>2⁶ = 64 ≡ 1 (mod 7)</code>.</div>
+    <div class="example-box"><strong>Example 2:</strong> <code>a = 3, p = 11</code> → <code>3¹⁰ ≡ 1 (mod 11)</code>, and <code>3⁻¹ ≡ 3⁹ ≡ 4 (mod 11)</code>.</div>
+  </details>
+  <form id="form-fermat" class="api-calc-form" data-endpoint="/api/fermat" data-result-target="res-fermat">
+    <div class="form-grid">
+      <div class="field"><label>Base a</label><input name="a" type="number" value="2" required /></div>
+      <div class="field"><label>Prime candidate p (≥ 2)</label><input name="p" type="number" value="7" min="2" required /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Verify Fermat's Theorem</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-fermat',{a:2,p:7})">a=2, p=7</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-fermat',{a:2,p:341})">Pseudoprime: a=2, p=341</button>
+    </div>
+  </form>
+  <div id="res-fermat"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const INITIAL_TOOL = "{{ initial_tool }}";
+
+  function activateCalcTool(tool) {
+    const valid = ["modular","congruence","linear-congruence","polynomial","diophantine","crt","euler","wilson","fermat"];
+    const target = valid.includes(tool) ? tool : "modular";
+    document.querySelectorAll("#calc-tabs .tab-btn").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.tool === target);
+    });
+    document.querySelectorAll(".tool-panel").forEach(panel => {
+      panel.classList.toggle("active", panel.dataset.panel === target);
+    });
+  }
+
+  function setPolyPreset(mode, coeffs, a, evalX, n) {
+    const f = document.getElementById("form-poly");
+    f.querySelector('[name="mode"]').value = mode;
+    f.querySelector('[name="coefficients"]').value = coeffs;
+    if (a !== null) f.querySelector('[name="a"]').value = a;
+    if (evalX !== null) f.querySelector('[name="eval_x"]').value = evalX;
+    if (n !== null) f.querySelector('[name="n"]').value = n;
+    togglePolyFields();
+  }
+
+  function togglePolyFields() {
+    const mode = document.getElementById("poly-mode-select").value;
+    document.getElementById("poly-a-wrap").style.display = mode === "remainder" ? "flex" : "none";
+    document.getElementById("poly-eval-wrap").style.display = mode === "solve" ? "flex" : "none";
+    document.getElementById("poly-n-wrap").style.display = mode === "solve" ? "flex" : "none";
+  }
+
+  function loadCRTPreset(pairs) {
+    const container = document.getElementById("crt-rows");
+    container.innerHTML = "";
+    pairs.forEach(([r, m], idx) => {
+      const div = document.createElement("div");
+      div.className = "form-grid crt-row";
+      div.style.marginBottom = "10px";
+      div.innerHTML = `
+        <div class="field"><label>Remainder r${idx+1}</label><input class="crt-r" type="number" value="${r}" required /></div>
+        <div class="field"><label>Modulus m${idx+1}</label><input class="crt-m" type="number" value="${m}" min="1" required /></div>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    activateCalcTool(INITIAL_TOOL);
+    document.querySelectorAll("#calc-tabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => activateCalcTool(btn.dataset.tool));
+    });
+
+    const polySel = document.getElementById("poly-mode-select");
+    polySel.addEventListener("change", togglePolyFields);
+    togglePolyFields();
+
+    document.getElementById("crt-add-row").addEventListener("click", () => {
+      const container = document.getElementById("crt-rows");
+      const count = container.querySelectorAll(".crt-row").length + 1;
+      if (count > 8) return;
+      const div = document.createElement("div");
+      div.className = "form-grid crt-row";
+      div.style.marginBottom = "10px";
+      div.innerHTML = `
+        <div class="field"><label>Remainder r${count}</label><input class="crt-r" type="number" value="1" required /></div>
+        <div class="field"><label>Modulus m${count}</label><input class="crt-m" type="number" value="7" min="1" required /></div>
+      `;
+      container.appendChild(div);
+    });
+
+    document.getElementById("crt-rem-row").addEventListener("click", () => {
+      const container = document.getElementById("crt-rows");
+      const rows = container.querySelectorAll(".crt-row");
+      if (rows.length > 2) rows[rows.length - 1].remove();
+    });
+
+    document.getElementById("form-crt").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rows = [...document.querySelectorAll("#crt-rows .crt-row")];
+      const congruences = rows.map(row => ({
+        r: row.querySelector(".crt-r").value,
+        m: row.querySelector(".crt-m").value,
+      }));
+      await submitApiCalculation("/api/chinese-remainder", { congruences }, "res-crt");
+    });
+  });
+</script>
+{% endblock %}

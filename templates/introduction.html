@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block topbar_title %}02. Introduction to Modular Arithmetic{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+  <span class="hero-kicker">Module 1 • Foundations</span>
+  <h1 style="margin:6px 0 10px;">Introduction to Modular Arithmetic</h1>
+  <p style="color:var(--text-muted);">
+    Modular arithmetic—often called <strong>clock arithmetic</strong>—is a system of integer arithmetic where numbers wrap around upon reaching a fixed positive integer called the <strong>modulus</strong> <code>n</code>.
+  </p>
+
+  <div class="grid-2" style="margin-top:16px;">
+    <div class="theory-block">
+      <h3 style="margin-top:0; color:var(--cyan);">Division Algorithm Formula</h3>
+      <div class="ucr-formula">a = q × n + r,  where 0 ≤ r &lt; n</div>
+      <p style="font-size:0.9rem; color:var(--text-muted);">
+        Here <code>a</code> is the dividend, <code>n &gt; 0</code> is the modulus, <code>q = ⌊a / n⌋</code> is the integer quotient, and <code>r = a mod n</code> is the non-negative remainder.
+      </p>
+      <div class="example-box">
+        <strong>Solved Example 1 (Positive):</strong> <code>17 mod 5</code><br />
+        <code>17 = 3 × 5 + 2</code> → Quotient <code>q = 3</code>, Remainder <code>r = 2</code>.
+      </div>
+      <div class="example-box">
+        <strong>Solved Example 2 (Negative):</strong> <code>-17 mod 5</code><br />
+        Because remainder must satisfy <code>0 ≤ r &lt; 5</code>, choose <code>q = -4</code>: <code>-17 = (-4) × 5 + 3</code> → Remainder <code>r = 3</code>.
+      </div>
+    </div>
+
+    <div class="theory-block">
+      <h3 style="margin-top:0; color:var(--purple);">Core Modular Operations</h3>
+      <ul style="padding-left:18px; font-size:0.9rem; color:var(--text-muted);">
+        <li><strong>Addition:</strong> <code>(a + b) mod n = ((a mod n) + (b mod n)) mod n</code></li>
+        <li><strong>Subtraction:</strong> <code>(a - b) mod n = ((a mod n) - (b mod n)) mod n</code></li>
+        <li><strong>Multiplication:</strong> <code>(a × b) mod n = ((a mod n) × (b mod n)) mod n</code></li>
+        <li><strong>Exponentiation:</strong> <code>a^e mod n</code> computed efficiently via binary square-and-multiply.</li>
+      </ul>
+      <div class="example-box">
+        <strong>Why It Matters:</strong> Every integer maps into a finite ring <code>{0, 1, ..., n - 1}</code>, keeping intermediate cryptographic and scheduling values bounded.
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="glass-card">
+  <h2 style="margin-top:0;">Interactive Modular Arithmetic Explorer</h2>
+  <form id="intro-mod-form" class="api-calc-form" data-endpoint="/api/modular" data-result-target="intro-mod-result">
+    <div class="form-grid">
+      <div class="field">
+        <label>Operation</label>
+        <select name="operation" data-toggle-b="intro-b-wrap">
+          <option value="mod">Division / Remainder (a mod n)</option>
+          <option value="add">Modular Addition (a + b) mod n</option>
+          <option value="sub">Modular Subtraction (a - b) mod n</option>
+          <option value="mul">Modular Multiplication (a × b) mod n</option>
+          <option value="pow">Modular Exponentiation (a^b mod n)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>a (Integer / Base)</label>
+        <input name="a" type="number" value="17" required />
+      </div>
+      <div class="field" id="intro-b-wrap" style="display:none;">
+        <label>b (Operand / Exponent)</label>
+        <input name="b" type="number" value="5" />
+      </div>
+      <div class="field">
+        <label>n (Modulus &gt; 0)</label>
+        <input name="n" type="number" value="5" min="1" required />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Compute &amp; Show Real-Life Use</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="fillPreset('intro-mod-form', {operation:'mod', a:-17, n:5})">Try Negative: -17 mod 5</button>
+    </div>
+  </form>
+  <div id="intro-mod-result"></div>
+</div>
+{% endblock %}
