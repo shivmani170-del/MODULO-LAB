@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+{% block topbar_title %}18. Interactive Simulation Laboratory (10 Live Simulations){% endblock %}
+
+{% block content %}
+<div class="glass-card">
+  <span class="hero-kicker">Python-Driven Interactive Visualizations</span>
+  <h1 style="margin:6px 0 8px;">Interactive Simulation Laboratory</h1>
+  <p style="color:var(--text-muted); margin-bottom:14px;">
+    Every simulation reflects exact Python-computed values with interactive <strong>Start, Pause, Resume, Reset, Speed control</strong>, mathematical explanation, and automatic real-life application.
+  </p>
+
+  <div class="tab-strip" id="sim-tabs">
+    <button class="tab-btn active" data-sim="circular_mod">1. Circular Mod System</button>
+    <button class="tab-btn" data-sim="weekday_wheel">2. Mod 7 Weekday</button>
+    <button class="tab-btn" data-sim="season_wheel">3. Mod 12 Seasons</button>
+    <button class="tab-btn" data-sim="rainfall_bars">4. Rainfall Progression</button>
+    <button class="tab-btn" data-sim="rsa_pipeline">5. RSA Encryption Flow</button>
+    <button class="tab-btn" data-sim="clock_hands">6. Digital/Analog Clock</button>
+    <button class="tab-btn" data-sim="shift_rotation">7. Employee Shift Rotation</button>
+    <button class="tab-btn" data-sim="crt_cycles">8. CRT Periodic Cycles</button>
+    <button class="tab-btn" data-sim="linear_congruence">9. Linear Congruence</button>
+    <button class="tab-btn" data-sim="mod_pow">10. Modular Exponentiation</button>
+  </div>
+</div>
+
+<div class="glass-card">
+  <div id="sim-lab-form-area"></div>
+  <div id="sim-lab-result"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const SIM_CONFIGS = {
+    circular_mod: {
+      title: "1. Circular Modular Arithmetic Number System (a mod n)",
+      endpoint: "/api/modular",
+      fields: [
+        { name: "operation", type: "hidden", value: "mod" },
+        { name: "a", label: "Number a", type: "number", value: 100 },
+        { name: "n", label: "Modulus n", type: "number", value: 7, min: 1 },
+      ]
+    },
+    weekday_wheel: {
+      title: "2. Modulo 7 Weekday Cycle Simulation",
+      endpoint: "/api/calendar",
+      fields: [
+        { name: "start_day", label: "Start Day", type: "select", options: ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], value: "Monday" },
+        { name: "days", label: "Days Offset", type: "number", value: 100, min: 0 },
+        { name: "direction", label: "Direction", type: "select", options: ["future","past"], value: "future" },
+      ]
+    },
+    season_wheel: {
+      title: "3. Modulo 12 Seasonal Calendar Simulation",
+      endpoint: "/api/seasons",
+      fields: [
+        { name: "start_month", label: "Start Month (1–12)", type: "number", value: 3, min: 1, max: 12 },
+        { name: "additional_months", label: "Additional Months", type: "number", value: 15, min: 0 },
+        { name: "profile", label: "Profile", type: "select", options: ["india","temperate"], value: "india" },
+      ]
+    },
+    rainfall_bars: {
+      title: "4. Monthly Rainfall Data Visualization",
+      endpoint: "/api/rainfall",
+      fields: [
+        { name: "preset", label: "Dataset Preset", type: "select", options: ["bengaluru","mumbai","india_avg"], value: "bengaluru" },
+      ]
+    },
+    rsa_pipeline: {
+      title: "5. RSA Encryption / Decryption Step Simulation",
+      endpoint: "/api/rsa/encrypt",
+      fields: [
+        { name: "m", label: "Plaintext M (< n)", type: "number", value: 65, min: 0 },
+        { name: "e", label: "Public Exponent e", type: "number", value: 17, min: 2 },
+        { name: "n", label: "Modulus n (61×53=3233)", type: "number", value: 3233, min: 6 },
+      ]
+    },
+    clock_hands: {
+      title: "6. Digital & Analog Clock Simulation (Mod 12/24/60)",
+      endpoint: "/api/clock",
+      fields: [
+        { name: "mode", label: "Mode", type: "select", options: ["12","24"], value: "12" },
+        { name: "start_hour", label: "Start Hour", type: "number", value: 10, min: 0, max: 23 },
+        { name: "start_min", label: "Start Min", type: "number", value: 15, min: 0, max: 59 },
+        { name: "add_hours", label: "Add Hours", type: "number", value: 27 },
+        { name: "add_mins", label: "Add Mins", type: "number", value: 30 },
+      ]
+    },
+    shift_rotation: {
+      title: "7. Employee Shift Rotation Simulation",
+      endpoint: "/api/scheduling",
+      fields: [
+        { name: "employees", label: "Employees", type: "number", value: 4, min: 1, max: 12 },
+        { name: "days", label: "Days", type: "number", value: 7, min: 1, max: 21 },
+        { name: "start_shift", label: "Start Shift (0..2)", type: "number", value: 0, min: 0, max: 2 },
+        { name: "shift_names", label: "Shifts", type: "text", value: "Morning, Evening, Night" },
+      ]
+    },
+    crt_cycles: {
+      title: "8. Chinese Remainder Theorem Periodic Synchronization",
+      endpoint: "/api/chinese-remainder",
+      customPayload: (form) => ({
+        congruences: [
+          { r: form.querySelector('[name="r1"]').value, m: form.querySelector('[name="m1"]').value },
+          { r: form.querySelector('[name="r2"]').value, m: form.querySelector('[name="m2"]').value },
+        ]
+      }),
+      fields: [
+        { name: "r1", label: "r₁", type: "number", value: 2 },
+        { name: "m1", label: "m₁", type: "number", value: 3, min: 1 },
+        { name: "r2", label: "r₂", type: "number", value: 3 },
+        { name: "m2", label: "m₂", type: "number", value: 5, min: 1 },
+      ]
+    },
+    linear_congruence: {
+      title: "9. Linear Congruence Visualization ax ≡ b (mod n)",
+      endpoint: "/api/linear-congruence",
+      fields: [
+        { name: "a", label: "a", type: "number", value: 2 },
+        { name: "b", label: "b", type: "number", value: 4 },
+        { name: "n", label: "n", type: "number", value: 6, min: 1 },
+      ]
+    },
+    mod_pow: {
+      title: "10. Modular Exponentiation (a^b mod n) Binary Squaring",
+      endpoint: "/api/modular",
+      fields: [
+        { name: "operation", type: "hidden", value: "pow" },
+        { name: "a", label: "Base a", type: "number", value: 2 },
+        { name: "b", label: "Exponent e", type: "number", value: 10, min: 0 },
+        { name: "n", label: "Modulus n", type: "number", value: 7, min: 1 },
+      ]
+    }
+  };
+
+  function loadSimTab(key) {
+    const cfg = SIM_CONFIGS[key] || SIM_CONFIGS.circular_mod;
+    document.querySelectorAll("#sim-tabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.sim === key));
+    const area = document.getElementById("sim-lab-form-area");
+    let html = `<h2 style="margin-top:0; color:var(--cyan);">${cfg.title}</h2><form id="sim-dynamic-form"><div class="form-grid">`;
+    cfg.fields.forEach(f => {
+      if (f.type === "hidden") {
+        html += `<input type="hidden" name="${f.name}" value="${f.value}" />`;
+      } else if (f.type === "select") {
+        const opts = f.options.map(o => `<option value="${o}" ${o === f.value ? "selected" : ""}>${o}</option>`).join("");
+        html += `<div class="field"><label>${f.label}</label><select name="${f.name}">${opts}</select></div>`;
+      } else {
+        html += `<div class="field"><label>${f.label}</label><input name="${f.name}" type="${f.type}" value="${f.value}" ${f.min !== undefined ? `min="${f.min}"` : ""} ${f.max !== undefined ? `max="${f.max}"` : ""} required /></div>`;
+      }
+    });
+    html += `</div><div class="btn-row"><button class="btn btn-primary" type="submit">Run Python Simulation</button></div></form>`;
+    area.innerHTML = html;
+
+    const form = document.getElementById("sim-dynamic-form");
+    const run = async () => {
+      let payload = {};
+      if (cfg.customPayload) payload = cfg.customPayload(form);
+      else new FormData(form).forEach((v, k) => { payload[k] = v; });
+      await submitApiCalculation(cfg.endpoint, payload, "sim-lab-result");
+    };
+    form.addEventListener("submit", (ev) => { ev.preventDefault(); run(); });
+    run();
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const initial = "{{ initial_sim }}" in SIM_CONFIGS ? "{{ initial_sim }}" : "circular_mod";
+    document.querySelectorAll("#sim-tabs .tab-btn").forEach(b => {
+      b.addEventListener("click", () => loadSimTab(b.dataset.sim));
+    });
+    loadSimTab(initial);
+  });
+</script>
+{% endblock %}

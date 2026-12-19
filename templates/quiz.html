@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block topbar_title %}19. Practice and Interactive Quiz{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+  <span class="hero-kicker">Python-Graded Assessment</span>
+  <h1 style="margin:6px 0 8px;">Practice &amp; Engineering Mathematics Quiz</h1>
+  <p style="color:var(--text-muted); margin-bottom:14px;">
+    Test your mastery across Modular Arithmetic, Congruences, Linear Congruences, Theorems (Euler, Wilson, Fermat), CRT, RSA, and Real-Life Applications.
+  </p>
+
+  <div class="btn-row" style="align-items:center; justify-content:space-between;">
+    <div class="tab-strip" style="margin:0;" id="quiz-diff-tabs">
+      <button class="tab-btn active" data-diff="all">All Levels (15)</button>
+      <button class="tab-btn" data-diff="beginner">Beginner</button>
+      <button class="tab-btn" data-diff="intermediate">Intermediate</button>
+      <button class="tab-btn" data-diff="advanced">Advanced</button>
+    </div>
+    <div class="topbar-pill" id="quiz-score-pill">Score: 0 / 0 Answered</div>
+  </div>
+</div>
+
+<div id="quiz-questions-wrap"></div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const quizState = { answered: {}, total: 0 };
+
+  function updateQuizScore() {
+    const keys = Object.keys(quizState.answered);
+    const correct = keys.filter(k => quizState.answered[k]).length;
+    document.getElementById("quiz-score-pill").textContent = `Score: ${correct} / ${keys.length} Answered (of ${quizState.total})`;
+  }
+
+  async function loadQuiz(difficulty) {
+    const resp = await fetch(`/api/quiz/questions?difficulty=${encodeURIComponent(difficulty)}`);
+    const data = await resp.json();
+    const wrap = document.getElementById("quiz-questions-wrap");
+    quizState.total = data.questions.length;
+    quizState.answered = {};
+    updateQuizScore();
+
+    wrap.innerHTML = data.questions.map((q, idx) => `
+      <div class="glass-card" id="card-${q.id}">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+          <span class="chip">${q.difficulty.toUpperCase()} • ${q.topic}</span>
+          <span class="mono" style="color:var(--text-dim); font-size:0.8rem;">Question #${idx + 1}</span>
+        </div>
+        <h3 style="margin:4px 0 12px;">${q.question}</h3>
+        ${q.type === "mcq"
+          ? `<div style="display:grid; gap:8px;">
+              ${q.options.map(opt => `
+                <label style="display:flex; align-items:center; gap:9px; padding:8px 12px; border-radius:9px; background:rgba(7,13,28,0.75); border:1px solid rgba(148,163,184,0.2); cursor:pointer;">
+                  <input type="radio" name="ans-${q.id}" value="${opt}" />
+                  <span>${opt}</span>
+                </label>
+              `).join("")}
+            </div>`
+          : `<div class="field" style="max-width:260px;"><input id="ans-${q.id}" type="text" placeholder="Enter exact numerical answer" /></div>`
+        }
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" onclick="submitQuizAnswer('${q.id}', '${q.type}')">Check Answer</button>
+        </div>
+        <div id="fb-${q.id}" style="margin-top:10px;"></div>
+      </div>
+    `).join("");
+  }
+
+  async function submitQuizAnswer(qid, qtype) {
+    let ans = "";
+    if (qtype === "mcq") {
+      const checked = document.querySelector(`input[name="ans-${qid}"]:checked`);
+      ans = checked ? checked.value : "";
+    } else {
+      const inp = document.getElementById(`ans-${qid}`);
+      ans = inp ? inp.value : "";
+    }
+    const resp = await fetch("/api/quiz/check", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: qid, answer: ans }),
+    });
+    const res = await resp.json();
+    const fb = document.getElementById(`fb-${qid}`);
+    if (!res.ok) {
+      fb.innerHTML = `<div class="ucr-error" role="alert">${escapeHtml(res.error || "Unable to check this answer.")}</div>`;
+      return;
+    }
+    quizState.answered[qid] = res.is_correct;
+    updateQuizScore();
+    fb.innerHTML = `
+      <div style="padding:10px 12px; border-radius:10px; border:1px solid ${res.is_correct ? "rgba(16,185,129,0.5)" : "rgba(244,63,94,0.5)"}; background:${res.is_correct ? "rgba(16,185,129,0.12)" : "rgba(244,63,94,0.12)"};">
+        <strong>${res.is_correct ? "Correct ✓" : "Incorrect ✗"}</strong>
+        (Your answer: <code>${escapeHtml(res.user_answer || "blank")}</code> | Correct answer: <code>${escapeHtml(res.correct_answer)}</code>)<br />
+        <span style="font-size:0.88rem; color:var(--text-main);">${escapeHtml(res.explanation)}</span>
+      </div>
+    `;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("#quiz-diff-tabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#quiz-diff-tabs .tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        loadQuiz(btn.dataset.diff);
+      });
+    });
+    loadQuiz("all");
+  });
+</script>
+{% endblock %}

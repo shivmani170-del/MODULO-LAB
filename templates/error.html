@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}{{ status }} – {{ title }} | MODULO LAB{% endblock %}
+{% block content %}
+<section class="glass-card" aria-labelledby="error-heading">
+  <div class="chip">Error {{ status }}</div>
+  <h1 id="error-heading">{{ title }}</h1>
+  <p>{{ message }}</p>
+  <p><a class="btn btn-primary" href="/">Back to Home Dashboard</a></p>
+</section>
+{% endblock %}

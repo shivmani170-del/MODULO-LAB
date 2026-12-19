@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block topbar_title %}01. Home Dashboard — MODULO LAB{% endblock %}
+
+{% block content %}
+<section class="hero-card">
+  <span class="hero-kicker">VTU Engineering Mathematics • Interactive Laboratory</span>
+  <h1 class="hero-title">MODULO LAB — Modular Arithmetic &amp; Its Real-Life Applications</h1>
+  <p class="hero-sub">
+    An interactive scientific computing laboratory powered by Python 3, Flask, SymPy, NumPy, and Matplotlib.
+    Compute exact modular equations, verify classical number-theory theorems, run textbook RSA cryptography,
+    and automatically discover where every calculation applies in computer science, engineering, and everyday life.
+  </p>
+  <div class="philosophy-banner">
+    <strong>Core Philosophy:</strong> "Don't just calculate the answer. Understand the mathematics, visualize the process, and discover where it is used in the real world."
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="/calculators?tool=modular">Open Math Calculators</a>
+    <a class="btn btn-purple" href="/rsa">Launch RSA Laboratory</a>
+    <a class="btn btn-secondary" href="/applications">Real-Life Calculation Lab</a>
+    <a class="btn btn-secondary" href="/simulations">Simulation Lab (10 Modules)</a>
+  </div>
+</section>
+
+<div class="glass-card">
+  <h2 style="margin-top:0;">Instant Modular Arithmetic &amp; "Where Is This Used in Real Life?"</h2>
+  <p style="color: var(--text-muted); margin-top: 4px;">
+    Try a calculation below (for example <code>100 mod 7</code> or <code>2^10 mod 7</code>). Python computes the exact result and automatically renders the step-by-step working, visual simulation, and dynamic real-life application right underneath.
+  </p>
+  <form id="dash-mod-form" class="api-calc-form" data-endpoint="/api/modular" data-result-target="dash-mod-result">
+    <div class="form-grid">
+      <div class="field">
+        <label for="dash-op">Operation</label>
+        <select id="dash-op" name="operation" data-toggle-b="dash-b-wrap">
+          <option value="mod">Remainder (a mod n)</option>
+          <option value="add">Addition (a + b) mod n</option>
+          <option value="sub">Subtraction (a - b) mod n</option>
+          <option value="mul">Multiplication (a × b) mod n</option>
+          <option value="pow">Exponentiation (a^b mod n)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="dash-a">Number / Base (a)</label>
+        <input id="dash-a" name="a" type="number" value="100" required />
+      </div>
+      <div class="field" id="dash-b-wrap" style="display:none;">
+        <label for="dash-b">Second Operand / Exponent (b)</label>
+        <input id="dash-b" name="b" type="number" value="10" />
+      </div>
+      <div class="field">
+        <label for="dash-n">Modulus (n &gt; 0)</label>
+        <input id="dash-n" name="n" type="number" value="7" min="1" required />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Calculate with Python</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="fillPreset('dash-mod-form', {operation:'mod', a:100, n:7})">Preset: 100 mod 7</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="fillPreset('dash-mod-form', {operation:'pow', a:2, b:10, n:7})">Preset: 2^10 mod 7</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="fillPreset('dash-mod-form', {operation:'add', a:10, b:27, n:12})">Preset: (10 + 27) mod 12</button>
+    </div>
+  </form>
+  <div id="dash-mod-result"></div>
+</div>
+
+<div class="grid-3">
+  <div class="glass-card">
+    <h3 style="margin-top:0; color: var(--cyan);">12 VTU Syllabus Topics</h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">
+      Modular Arithmetic, Congruences, Linear Congruences, Remainder Theorem, Polynomials, Diophantine Equations,
+      CRT, Euler's, Wilson's, Fermat's Theorems, and RSA Cryptography.
+    </p>
+    <a href="/calculators?tool=modular" class="btn btn-secondary btn-sm">Explore All Calculators →</a>
+  </div>
+  <div class="glass-card purple-border">
+    <h3 style="margin-top:0; color: var(--purple);">RSA Encryption Lab</h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">
+      Validate primes <em>p, q</em>, generate public/private keys <code>(e, n)</code> and <code>(d, n)</code>,
+      encrypt <code>M^e mod n</code>, decrypt <code>C^d mod n</code>, and watch the animated pipeline.
+    </p>
+    <a href="/rsa" class="btn btn-purple btn-sm">Open RSA Lab →</a>
+  </div>
+  <div class="glass-card">
+    <h3 style="margin-top:0; color: #34d399;">Real-Life Calculation Lab</h3>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">
+      Calendars (mod 7), Seasonal Cycles (mod 12), Rainfall &amp; Monsoon NumPy/Matplotlib Analysis, Digital Clocks (mod 12/24/60),
+      Shift Scheduling (mod 3), and ISBN-10 (mod 11).
+    </p>
+    <a href="/applications" class="btn btn-secondary btn-sm">Open Real-Life Lab →</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("dash-mod-form");
+    if (form) form.dispatchEvent(new Event("submit", { cancelable: true }));
+  });
+</script>
+{% endblock %}

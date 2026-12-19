@@ -1,0 +1,386 @@
+{% extends "base.html" %}
+{% block topbar_title %}13–17. Real-Life Applications &amp; Calculation Lab{% endblock %}
+
+{% block content %}
+<div class="glass-card">
+  <span class="hero-kicker">Universal Real-Life Calculation Center</span>
+  <h1 style="margin:6px 0 8px;">REAL-WORLD APPLICATIONS OF MODULAR ARITHMETIC</h1>
+  <p style="color:var(--text-muted); margin-bottom:14px;">
+    Select any real-life domain below, enter your own values, and run live Python calculations with step-by-step explanations, visual simulations, and engineering context.
+  </p>
+  <div class="tab-strip" id="app-tabs">
+    <button class="tab-btn" data-tool="calendar">1. Calendar &amp; Weekday (Mod 7)</button>
+    <button class="tab-btn" data-tool="seasons">2. Seasonal Cycle (Mod 12)</button>
+    <button class="tab-btn" data-tool="rainfall">3. Rainfall &amp; Monsoon Analysis</button>
+    <button class="tab-btn" data-tool="clock">4. Digital Clock (Mod 12/24/60)</button>
+    <button class="tab-btn" data-tool="scheduling">5. Shift Scheduling (Mod k)</button>
+    <button class="tab-btn" data-tool="isbn">6. ISBN-10 Verification (Mod 11)</button>
+    <button class="tab-btn" data-tool="security">7. Digital Security</button>
+  </div>
+</div>
+
+<!-- APP 1: CALENDAR -->
+<section class="tool-panel glass-card" data-panel="calendar">
+  <h2 style="margin-top:0; color:var(--cyan);">Application 1: Calendar &amp; Weekday Calculator (Modulo 7)</h2>
+  <p style="color:var(--text-muted); font-size:0.9rem;">
+    Computes future or previous weekdays via modulo 7 and optionally verifies exact dates with Python's <code>datetime.date</code>.
+  </p>
+  <form id="form-calendar" class="api-calc-form" data-endpoint="/api/calendar" data-result-target="res-calendar">
+    <div class="form-grid">
+      <div class="field">
+        <label>Starting Weekday</label>
+        <select name="start_day">
+          <option>Monday</option><option>Tuesday</option><option>Wednesday</option>
+          <option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option>
+        </select>
+      </div>
+      <div class="field"><label>Number of Days</label><input name="days" type="number" value="100" min="0" required /></div>
+      <div class="field">
+        <label>Direction</label>
+        <select name="direction">
+          <option value="future">Future (+ days)</option>
+          <option value="past">Previous (- days)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Exact Start Date (optional, Python datetime)</label>
+        <input name="start_date" type="date" value="" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Calculate Weekday</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-calendar',{start_day:'Monday',days:100,direction:'future',start_date:''})">Monday + 100 days</button>
+    </div>
+  </form>
+  <div id="res-calendar"></div>
+</section>
+
+<!-- APP 2: SEASONS -->
+<section class="tool-panel glass-card" data-panel="seasons">
+  <h2 style="margin-top:0; color:var(--cyan);">Application 2: Seasonal Cycle Simulator (Modulo 12)</h2>
+  <div class="disclaimer-box" style="margin-top:0; margin-bottom:14px;">
+    <strong>Important Scientific Distinction:</strong> This is a <em>seasonal calendar-cycle demonstration</em> using modulo 12 month wrapping, NOT weather prediction. Modular arithmetic cannot forecast rain, winter temperatures, or monsoon arrival.
+  </div>
+  <form id="form-seasons" data-result-target="res-seasons">
+    <div class="form-grid">
+      <div class="field">
+        <label>Starting Month</label>
+        <select name="start_month" id="season-start-month">
+          <option value="1">1 — January</option><option value="2">2 — February</option><option value="3" selected>3 — March</option>
+          <option value="4">4 — April</option><option value="5">5 — May</option><option value="6">6 — June</option>
+          <option value="7">7 — July</option><option value="8">8 — August</option><option value="9">9 — September</option>
+          <option value="10">10 — October</option><option value="11">11 — November</option><option value="12">12 — December</option>
+        </select>
+      </div>
+      <div class="field"><label>Additional Months</label><input id="season-add-months" name="additional_months" type="number" value="15" min="0" required /></div>
+      <div class="field">
+        <label>Seasonal Calendar Profile</label>
+        <select id="season-profile" name="profile">
+          <option value="india">India-Oriented (Winter/Summer/Monsoon/Autumn)</option>
+          <option value="temperate">Temperate 4-Season (Winter/Spring/Summer/Autumn)</option>
+          <option value="custom">Custom Month-to-Season Boundaries</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="custom-season-editor" class="theory-block" style="display:none; margin-top:12px;">
+      <div style="font-size:0.82rem; color:var(--cyan); margin-bottom:8px;">Configure Custom Season for Each Month (1–12):</div>
+      <div class="form-grid" id="custom-season-inputs"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Simulate Seasonal Cycle</button>
+    </div>
+  </form>
+  <div id="res-seasons"></div>
+</section>
+
+<!-- APP 3: RAINFALL ANALYSIS -->
+<section class="tool-panel glass-card" data-panel="rainfall">
+  <h2 style="margin-top:0; color:var(--cyan);">Application 3: Rainfall &amp; Monsoon Data Analysis (NumPy + Matplotlib + Mod 12)</h2>
+  <div class="disclaimer-box" style="margin-top:0; margin-bottom:14px;">
+    <strong>Historical Analysis vs Weather Forecasting:</strong> Analyzes recorded/sample monthly rainfall totals and recurring modulo-12 month positions across years; does not predict future weather.
+  </div>
+  <form id="form-rainfall">
+    <div class="btn-row" style="margin-top:0; margin-bottom:12px;">
+      <button type="button" class="btn btn-secondary btn-sm" onclick="loadRainPreset('bengaluru')">Load Bengaluru Sample</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="loadRainPreset('mumbai')">Load Mumbai Monsoon Sample</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="loadRainPreset('india_avg')">Load All-India Pattern</button>
+      <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+        Upload CSV File <input type="file" id="rain-csv-file" accept=".csv,.txt" style="display:none;" />
+      </label>
+    </div>
+    <div class="form-grid" id="rain-month-inputs"></div>
+    <div class="field" style="margin-top:12px;">
+      <label>Or Paste CSV Values (12 numeric values, comma/newline separated)</label>
+      <textarea id="rain-csv-text" rows="2" placeholder="Optional: e.g. 2, 6, 15, 46, 108, 88, 112, 146, 195, 168, 62, 14"></textarea>
+    </div>
+    <div class="btn-row">
+      <button type="submit" class="btn btn-primary">Analyze Rainfall with Python / NumPy</button>
+    </div>
+  </form>
+  <div id="res-rainfall"></div>
+  <div id="rainfall-extra-panels" style="display:none; margin-top:18px;">
+    <div class="grid-2">
+      <div class="glass-card" style="margin:0;">
+        <h3 style="margin-top:0; color:var(--cyan);">Interactive Chart.js Rainfall Trend &amp; Distribution</h3>
+        <canvas id="rainfall-chartjs"></canvas>
+      </div>
+      <div class="glass-card" style="margin:0;">
+        <h3 style="margin-top:0; color:var(--purple);">Python Matplotlib Server Render</h3>
+        <img id="rainfall-mpl-img" alt="Matplotlib Rainfall Plot" style="width:100%; border-radius:10px; border:1px solid rgba(148,163,184,0.2);" />
+      </div>
+    </div>
+    <div class="glass-card" style="margin-top:16px;">
+      <h3 style="margin-top:0; color:var(--cyan);">Monthly Rainfall Statistics Table</h3>
+      <div style="overflow-x:auto;">
+        <table class="data-table" id="rainfall-table">
+          <thead><tr><th>Month (Mod 12)</th><th>Rainfall (mm)</th><th>MoM Change (mm)</th><th>Annual Share (%)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APP 4: CLOCK -->
+<section class="tool-panel glass-card" data-panel="clock">
+  <h2 style="margin-top:0; color:var(--cyan);">Application 4: Digital &amp; Analog Clock Simulator (Mod 12, 24 &amp; 60)</h2>
+  <form id="form-clock" class="api-calc-form" data-endpoint="/api/clock" data-result-target="res-clock">
+    <div class="form-grid">
+      <div class="field">
+        <label>Clock Mode</label>
+        <select name="mode">
+          <option value="12">12-Hour Dial (Mod 12)</option>
+          <option value="24">24-Hour Digital (Mod 24)</option>
+        </select>
+      </div>
+      <div class="field"><label>Starting Hour</label><input name="start_hour" type="number" value="10" min="0" max="23" required /></div>
+      <div class="field"><label>Starting Minutes</label><input name="start_min" type="number" value="0" min="0" max="59" required /></div>
+      <div class="field"><label>Additional Hours</label><input name="add_hours" type="number" value="27" required /></div>
+      <div class="field"><label>Additional Minutes</label><input name="add_mins" type="number" value="45" required /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Calculate Time &amp; Animate Hands</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-clock',{mode:'12',start_hour:10,start_min:0,add_hours:27,add_mins:0})">Example: 10:00 + 27h (mod 12)</button>
+    </div>
+  </form>
+  <div id="res-clock"></div>
+</section>
+
+<!-- APP 5: SCHEDULING -->
+<section class="tool-panel glass-card" data-panel="scheduling">
+  <h2 style="margin-top:0; color:var(--cyan);">Application 5: Employee Shift Scheduling Simulator (Modulo k)</h2>
+  <form id="form-scheduling" class="api-calc-form" data-endpoint="/api/scheduling" data-result-target="res-scheduling">
+    <div class="form-grid">
+      <div class="field"><label>Employees (1–20)</label><input name="employees" type="number" value="4" min="1" max="20" required /></div>
+      <div class="field"><label>Number of Days (1–31)</label><input name="days" type="number" value="7" min="1" max="31" required /></div>
+      <div class="field"><label>Starting Shift Index (0 = first)</label><input name="start_shift" type="number" value="0" min="0" max="6" required /></div>
+      <div class="field" style="grid-column: span 2;"><label>Shift Names (comma-separated)</label><input name="shift_names" type="text" value="Morning, Evening, Night" required /></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Generate Rotation Schedule</button>
+    </div>
+  </form>
+  <div id="res-scheduling"></div>
+  <div id="schedule-matrix-wrap" class="glass-card" style="display:none; margin-top:16px;">
+    <h3 style="margin-top:0; color:var(--cyan);">Employee Shift Rotation Matrix</h3>
+    <div style="overflow-x:auto;" id="schedule-matrix-table"></div>
+  </div>
+</section>
+
+<!-- APP 6: ISBN-10 -->
+<section class="tool-panel glass-card" data-panel="isbn">
+  <h2 style="margin-top:0; color:var(--cyan);">Application 6: ISBN-10 Check Digit &amp; Verification (Modulo 11)</h2>
+  <form id="form-isbn" class="api-calc-form" data-endpoint="/api/isbn" data-result-target="res-isbn">
+    <div class="form-grid">
+      <div class="field">
+        <label>Mode</label>
+        <select name="mode">
+          <option value="auto">Auto-detect (9 digits → generate, 10 chars → verify)</option>
+          <option value="generate">Generate Check Digit (9 digits)</option>
+          <option value="verify">Verify Complete ISBN-10 (10 chars)</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: span 2;">
+        <label>ISBN-10 Input (hyphens allowed)</label>
+        <input name="isbn" type="text" value="0-306-40615-2" required />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" type="submit">Run Modulo 11 Check</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-isbn',{mode:'generate',isbn:'030640615'})">Generate for 030640615</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-isbn',{mode:'verify',isbn:'0-306-40615-2'})">Verify Valid 0-306-40615-2</button>
+      <button class="btn btn-secondary btn-sm" type="button" onclick="fillPreset('form-isbn',{mode:'verify',isbn:'0-306-40615-9'})">Detect Error 0-306-40615-9</button>
+    </div>
+  </form>
+  <div id="res-isbn"></div>
+</section>
+
+<!-- APP 7: DIGITAL SECURITY -->
+<section class="tool-panel glass-card" data-panel="security">
+  <h2 style="margin-top:0; color:var(--purple);">Application 7: Digital Security &amp; Cryptography Overview</h2>
+  <div class="grid-2">
+    <div class="theory-block">
+      <h3 style="margin-top:0; color:var(--cyan);">Public-Key Cryptography &amp; Modular Exponentiation</h3>
+      <p style="font-size:0.9rem; color:var(--text-muted);">
+        Modern internet security (TLS/HTTPS, SSH, digital signatures) relies on asymmetric trapdoor functions modulo large numbers:
+        <code>C = M^e mod n</code> in RSA, and <code>g^(ab) mod p</code> in Diffie-Hellman key exchange.
+      </p>
+      <a class="btn btn-purple btn-sm" href="/rsa">Experiment in RSA Lab →</a>
+    </div>
+    <div class="theory-block">
+      <h3 style="margin-top:0; color:var(--cyan);">Check Digits vs Real Password Storage</h3>
+      <p style="font-size:0.9rem; color:var(--text-muted);">
+        Modular checksums (like ISBN-10 mod 11) catch accidental typos and transmission corruption, NOT adversarial attacks.
+        Similarly, basic modular arithmetic alone is <strong>never</strong> a secure password storage method—real password storage uses salted slow key-derivation functions such as Argon2id, bcrypt, or scrypt.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const INITIAL_APP_TOOL = "{{ initial_tool }}";
+  const RAINFALL_PRESETS = {{ rainfall_presets | tojson }};
+  const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  let rainfallChartInstance = null;
+
+  function activateAppTool(tool) {
+    const valid = ["calendar","seasons","rainfall","clock","scheduling","isbn","security"];
+    const target = valid.includes(tool) ? tool : "calendar";
+    document.querySelectorAll("#app-tabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tool === target));
+    document.querySelectorAll(".tool-panel").forEach(p => p.classList.toggle("active", p.dataset.panel === target));
+  }
+
+  function loadRainPreset(key) {
+    const entry = RAINFALL_PRESETS[key];
+    if (!entry) return;
+    document.getElementById("rain-csv-text").value = "";
+    entry.values.forEach((val, idx) => {
+      const inp = document.getElementById(`rain-m-${idx}`);
+      if (inp) inp.value = val;
+    });
+  }
+
+  function renderRainfallExtras(data) {
+    if (!data || !data.ok) return;
+    const r = data.result;
+    document.getElementById("rainfall-extra-panels").style.display = "block";
+    document.getElementById("rainfall-mpl-img").src = "data:image/png;base64," + r.matplotlib_png_base64;
+
+    const tbody = document.querySelector("#rainfall-table tbody");
+    tbody.innerHTML = r.table.map(row => `
+      <tr>
+        <td>${row.month} (idx ${(row.month_num - 1)})</td>
+        <td class="mono">${row.rainfall_mm}</td>
+        <td class="mono">${row.diff_prev_mm >= 0 ? "+" : ""}${row.diff_prev_mm}</td>
+        <td class="mono">${row.share_pct}%</td>
+      </tr>
+    `).join("");
+
+    if (window.Chart) {
+      const ctx = document.getElementById("rainfall-chartjs").getContext("2d");
+      if (rainfallChartInstance) rainfallChartInstance.destroy();
+      rainfallChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: data.simulation.labels,
+          datasets: [{
+            label: "Monthly Rainfall (mm)",
+            data: data.simulation.values,
+            backgroundColor: "rgba(34, 211, 238, 0.55)",
+            borderColor: "#22d3ee",
+            borderWidth: 1.5,
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: { legend: { labels: { color: "#e2e8f0" } } },
+          scales: {
+            x: { ticks: { color: "#cbd5e1" }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y: { ticks: { color: "#cbd5e1" }, grid: { color: "rgba(148,163,184,0.1)" } },
+          }
+        }
+      });
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    activateAppTool(INITIAL_APP_TOOL === "all" ? "calendar" : INITIAL_APP_TOOL);
+    document.querySelectorAll("#app-tabs .tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => activateAppTool(btn.dataset.tool));
+    });
+
+    // Build custom season inputs
+    const csWrap = document.getElementById("custom-season-inputs");
+    const defaultSeasons = ["Winter","Winter","Summer","Summer","Summer","Monsoon","Monsoon","Monsoon","Monsoon","Autumn","Autumn","Winter"];
+    MONTH_NAMES.forEach((m, idx) => {
+      csWrap.innerHTML += `<div class="field"><label>${idx+1}. ${m}</label><input class="custom-season-m" data-month="${idx+1}" type="text" value="${defaultSeasons[idx]}" /></div>`;
+    });
+    const profSel = document.getElementById("season-profile");
+    profSel.addEventListener("change", () => {
+      document.getElementById("custom-season-editor").style.display = profSel.value === "custom" ? "block" : "none";
+    });
+
+    document.getElementById("form-seasons").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        start_month: document.getElementById("season-start-month").value,
+        additional_months: document.getElementById("season-add-months").value,
+        profile: profSel.value,
+      };
+      if (profSel.value === "custom") {
+        payload.custom_seasons = {};
+        document.querySelectorAll(".custom-season-m").forEach(inp => {
+          payload.custom_seasons[inp.dataset.month] = inp.value;
+        });
+      }
+      await submitApiCalculation("/api/seasons", payload, "res-seasons");
+    });
+
+    // Build rainfall inputs
+    const rainWrap = document.getElementById("rain-month-inputs");
+    MONTH_NAMES.forEach((m, idx) => {
+      rainWrap.innerHTML += `<div class="field"><label>${m} (mm)</label><input id="rain-m-${idx}" type="number" step="0.1" min="0" value="${RAINFALL_PRESETS.bengaluru.values[idx]}" required /></div>`;
+    });
+
+    document.getElementById("rain-csv-file").addEventListener("change", (ev) => {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { document.getElementById("rain-csv-text").value = reader.result; };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("form-rainfall").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const csvText = document.getElementById("rain-csv-text").value.trim();
+      const payload = csvText
+        ? { csv_text: csvText }
+        : { values: MONTH_NAMES.map((_, i) => Number(document.getElementById(`rain-m-${i}`).value)) };
+      const res = await submitApiCalculation("/api/rainfall", payload, "res-rainfall");
+      renderRainfallExtras(res);
+    });
+
+    // Hook shift matrix render after scheduling calculation
+    document.getElementById("form-scheduling").addEventListener("api:success", (ev) => {
+      const r = ev.detail.result;
+      const wrap = document.getElementById("schedule-matrix-wrap");
+      const target = document.getElementById("schedule-matrix-table");
+      wrap.style.display = "block";
+      let html = `<table class="data-table"><thead><tr><th>Employee</th>`;
+      for (let d = 1; d <= r.schedule[0].shifts.length; d++) html += `<th>Day ${d}</th>`;
+      html += `</tr></thead><tbody>`;
+      r.schedule.forEach(row => {
+        html += `<tr><td><strong>${row.employee}</strong></td>`;
+        row.shifts.forEach(s => { html += `<td><span class="chip">${escapeHtml(s.shift_name)}</span></td>`; });
+        html += `</tr>`;
+      });
+      html += `</tbody></table>`;
+      target.innerHTML = html;
+    });
+  });
+</script>
+{% endblock %}

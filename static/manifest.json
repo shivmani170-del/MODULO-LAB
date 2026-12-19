@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "MODULO-LAB",
+  "short_name": "MODULO",
+  "description": "A web-based mathematics and calculation platform",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#040814",
+  "theme_color": "#040814",
+  "icons": [
+    {
+      "src": "/static/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
